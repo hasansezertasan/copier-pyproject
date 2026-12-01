@@ -24,11 +24,11 @@ hooks = [
 ]
 [[repos]]
 repo = "https://github.com/crate-ci/typos"
-rev = "v1.51.1"
+rev = "v1.53.0"
 hooks = [{ id = "typos", name = "Typos Linter" }]
 [[repos]]
 repo = "https://github.com/python-jsonschema/check-jsonschema"
-rev = "0.38.2"
+rev = "0.40.0"
 hooks = [
   { id = "check-github-actions", name = "Validate GitHub Actions", args = [
     "--verbose",
@@ -40,7 +40,7 @@ rev = "v1.7.12"
 hooks = [{ id = "actionlint", name = "Actionlint Linter" }]
 [[repos]]
 repo = "https://github.com/zizmorcore/zizmor-pre-commit"
-rev = "v1.30.1"
+rev = "v1.33.1"
 # Scoped to real workflow YAML (this repo's own CI plus the template's static
 # .yml workflows). The `.ya?ml$` anchor deliberately excludes template/*.jinja
 # files, which are Jinja templates that zizmor cannot parse — the rendered
@@ -52,7 +52,7 @@ rev = "v1.38.0"
 hooks = [{ id = "yamllint", name = "YAML Linter", args = ["-c", ".github/yamllint.yaml"] }]
 [[repos]]
 repo = "https://github.com/DavidAnson/markdownlint-cli2"
-rev = "v0.23.3"
+rev = "v0.24.2"
 hooks = [{ id = "markdownlint-cli2", name = "Markdown Linter" }]
 [[repos]]
 repo = "https://github.com/google/yamlfmt"
