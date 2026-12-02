@@ -131,6 +131,7 @@ def test_no_copier_provenance_outside_allowed_files(
 
 
 _POLICY_PATHS = re.compile(r'"(\.github/workflows/[\w.-]+\.yml)"')
+_POLICY_EVENTS = re.compile(r'"(\w+)"')
 
 
 def _triggers(workflow: Path) -> set[str]:
@@ -152,15 +153,16 @@ def test_pull_request_target_policy_covers_every_user(
     """
     root = render(preset=preset)
     text = (root / "REPOSITORY_SETUP.rst").read_text(encoding="utf-8")
-    section = text.split("Allow ``pull_request_target``", 1)[1].split("**[CHECK]**", 1)[0]
-    listed = set(_POLICY_PATHS.findall(section))
+    section = text.split("Allow ``pull_request_target``", 1)[1]
+    agent, check = section.split("**[CHECK]**", 1)
+    check = check.split("UI equivalent", 1)[0]
     users = {
         f".github/workflows/{path.name}"
         for path in (root / ".github" / "workflows").glob("*.yml")
         if "pull_request_target" in _triggers(path)
     }
-    assert listed == users
-    assert f"length == {len(users)}" in text
-    for path in users:
-        for event in _triggers(root / path):
-            assert f'"{event}"' in section
+    events = set().union(*(_triggers(root / path) for path in users))
+    for block in (agent, check):
+        assert set(_POLICY_PATHS.findall(block)) == users
+        listed_events = block.split("events='", 1)[1].split("'", 1)[0]
+        assert set(_POLICY_EVENTS.findall(listed_events)) == events

@@ -298,45 +298,59 @@ case GitHub's guidance allows. The policy targets only these files, and its
 event allowlist also keeps ``issue-manager.yml``'s other triggers. Private and
 internal repositories are not affected.
 
-**[AGENT]** Create the policy once (the command skips an existing one):
+**[AGENT]** Create the policy, or bring an existing one up to date (safe to
+re-run after a template update changes the list):
 
 .. code-block:: sh
 
+   repo='{{github_user}}/{{github_repo_name}}'
    name='Allow pull_request_target for metadata-only PR workflows'
-   gh api -H 'X-GitHub-Api-Version: 2026-03-10' \
-     repos/{{github_user}}/{{github_repo_name}}/actions/policies \
-     --jq '.policies[].name' | grep -qxF "$name" ||
-   gh api -X POST -H 'X-GitHub-Api-Version: 2026-03-10' \
-     repos/{{github_user}}/{{github_repo_name}}/actions/policies --input - <<EOF
-   {
-     "name": "$name",
-     "enforcement": "active",
-     "conditions": {"workflow_path": {"exclude": [], "include": [
-       ".github/workflows/check-pr-title.yml",
-       ".github/workflows/check-branch-name.yml",
-       ".github/workflows/check-linked-issues.yml",
-       ".github/workflows/task-completed-check.yml",
-       ".github/workflows/label.yml",
-       ".github/workflows/issue-manager.yml"
-     ]}},
-     "rules": [{"type": "restrict_action_events", "parameters": {"allowed_events": [
-       "pull_request_target", "schedule", "issue_comment", "issues", "workflow_dispatch"
-     ]}}]
-   }
-   EOF
+   paths='[".github/workflows/check-pr-title.yml",
+     ".github/workflows/check-branch-name.yml",
+     ".github/workflows/check-linked-issues.yml",
+     ".github/workflows/task-completed-check.yml",
+     ".github/workflows/label.yml",
+     ".github/workflows/issue-manager.yml"]'
+   events='["pull_request_target", "schedule", "issue_comment", "issues",
+     "workflow_dispatch"]'
+   api='X-GitHub-Api-Version: 2026-03-10'
+   id="$(NAME="$name" gh api -H "$api" "repos/$repo/actions/policies" \
+     --jq '.policies[] | select(.name == env.NAME and .source_type == "Repository") | .id')"
+   jq -n --arg name "$name" --argjson paths "$paths" --argjson events "$events" '{
+     name: $name, enforcement: "active",
+     conditions: {workflow_path: {include: $paths, exclude: []}},
+     rules: [{type: "restrict_action_events", parameters: {allowed_events: $events}}]
+   }' |
+   if [ -n "$id" ]; then
+     gh api -X PUT -H "$api" "repos/$repo/actions/policies/$id" --input -
+   else
+     gh api -X POST -H "$api" "repos/$repo/actions/policies" --input -
+   fi
 
-**[CHECK]**
+**[CHECK]** The policy must match exactly (the list endpoint omits rules, so
+read it by id):
 
 .. code-block:: sh
 
-   # The list endpoint omits rules, so read the policy by id.
+   repo='{{github_user}}/{{github_repo_name}}'
    name='Allow pull_request_target for metadata-only PR workflows'
-   id="$(NAME="$name" gh api -H 'X-GitHub-Api-Version: 2026-03-10' \
-     repos/{{github_user}}/{{github_repo_name}}/actions/policies \
-     --jq '.policies[] | select(.name == env.NAME) | .id')"
-   gh api -H 'X-GitHub-Api-Version: 2026-03-10' \
-     "repos/{{github_user}}/{{github_repo_name}}/actions/policies/$id" \
-     --jq '.enforcement == "active" and (.rules[0].parameters.allowed_events | index("pull_request_target") != null) and (.conditions.workflow_path.include | length == 6)' | grep -qx true
+   paths='[".github/workflows/check-pr-title.yml",
+     ".github/workflows/check-branch-name.yml",
+     ".github/workflows/check-linked-issues.yml",
+     ".github/workflows/task-completed-check.yml",
+     ".github/workflows/label.yml",
+     ".github/workflows/issue-manager.yml"]'
+   events='["pull_request_target", "schedule", "issue_comment", "issues",
+     "workflow_dispatch"]'
+   api='X-GitHub-Api-Version: 2026-03-10'
+   id="$(NAME="$name" gh api -H "$api" "repos/$repo/actions/policies" \
+     --jq '.policies[] | select(.name == env.NAME and .source_type == "Repository") | .id')"
+   gh api -H "$api" "repos/$repo/actions/policies/$id" |
+     jq -e --argjson paths "$paths" --argjson events "$events" '
+       .enforcement == "active"
+       and (.conditions.workflow_path.include | sort) == ($paths | sort)
+       and ([.rules[] | select(.type == "restrict_action_events")
+             | .parameters.allowed_events[]] | sort) == ($events | sort)' >/dev/null
 
 UI equivalent: **Settings → Actions → Policies** — add a policy that targets the
 six workflow files above and allows those events. A pull request opened before
