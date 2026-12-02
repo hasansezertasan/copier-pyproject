@@ -268,7 +268,7 @@ release-please-managed `CHANGELOG.md` (no seed file), Codecov upload, Renovate
 ([commit helper, not release tool](context/release-automation.md#commitizen-is-a-commit-helper-never-a-release-tool)),
 cobo-managed `.gitignore` ([cobo for `.gitignore`](context/gitignore-generation.md#cobo-generates-the-gitignore-with-a-hash-sealed-fence-and-lockfiles)),
 prek hooks (incl. blocking `zizmor` and `detect-secrets` with a committed
-`.secrets.baseline`), the `.github/yamlfmt.yml` + `.taplo.toml` formatter configs
+`.config/.secrets.baseline`), the `.github/yamlfmt.yml` + `.config/.taplo.toml` formatter configs
 ([formatter-canonical output](context/template-testing.md#generated-files-must-be-formatter-canonical-not-merely-valid)),
 the tox `style` env as the sole lint/build
 orchestrator ([tox as the canonical lint runner](context/lint-orchestration.md#the-tox-style-env-is-the-sole-authoritative-lint-suite-prek-is-a-fast-gate-not-a-second-suite)),

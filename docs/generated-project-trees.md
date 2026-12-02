@@ -15,15 +15,19 @@ page drifts from a fresh render.
 
 ## library
 
-109 files.
+110 files.
 
 ```text
+.config/.editorconfig-checker.json
+.config/.markdownlint-cli2.jsonc
+.config/.secrets.baseline
+.config/.taplo.toml
+.config/mise.toml
 .copier-answers.yml
 .devcontainer/devcontainer.json
 .devcontainer/docker-compose.yml
 .dockerignore
 .editorconfig
-.editorconfig-checker.json
 .env.example
 .git_archival.txt
 .gitattributes
@@ -81,12 +85,10 @@ page drifts from a fresh render.
 .github/yamlfmt.yml
 .github/yamllint.yaml
 .gitignore
-.markdownlint-cli2.jsonc
 .python-version
-.secrets.baseline
-.taplo.toml
 .vscode/extensions.json
 .vscode/launch.json
+.vscode/settings.json
 AGENTS.md
 CITATION.cff
 LICENSE
@@ -105,7 +107,6 @@ examples/advanced/README.md
 examples/advanced/main.py
 examples/simple/README.md
 examples/simple/main.py
-mise.toml
 prek.toml
 pyproject.toml
 src/example/__init__.py
@@ -131,15 +132,19 @@ tools/build_docs.py
 
 ## tool
 
-119 files.
+120 files.
 
 ```text
+.config/.editorconfig-checker.json
+.config/.markdownlint-cli2.jsonc
+.config/.secrets.baseline
+.config/.taplo.toml
+.config/mise.toml
 .copier-answers.yml
 .devcontainer/devcontainer.json
 .devcontainer/docker-compose.yml
 .dockerignore
 .editorconfig
-.editorconfig-checker.json
 .env.example
 .git_archival.txt
 .gitattributes
@@ -197,12 +202,10 @@ tools/build_docs.py
 .github/yamlfmt.yml
 .github/yamllint.yaml
 .gitignore
-.markdownlint-cli2.jsonc
 .python-version
-.secrets.baseline
-.taplo.toml
 .vscode/extensions.json
 .vscode/launch.json
+.vscode/settings.json
 AGENTS.md
 CITATION.cff
 LICENSE
@@ -221,7 +224,6 @@ docs/index.rst
 docs/installation.rst
 docs/modules.rst
 docs/usage.rst
-mise.toml
 prek.toml
 pyproject.toml
 src/example/__init__.py
@@ -257,16 +259,20 @@ tools/build_docs.py
 
 ## web
 
-131 files.
+132 files.
 
 ```text
+.config/.editorconfig-checker.json
+.config/.markdownlint-cli2.jsonc
+.config/.secrets.baseline
+.config/.taplo.toml
+.config/mise.toml
 .copier-answers.yml
 .devcontainer/database.env
 .devcontainer/devcontainer.json
 .devcontainer/docker-compose.yml
 .dockerignore
 .editorconfig
-.editorconfig-checker.json
 .env.example
 .git_archival.txt
 .gitattributes
@@ -325,12 +331,10 @@ tools/build_docs.py
 .github/yamlfmt.yml
 .github/yamllint.yaml
 .gitignore
-.markdownlint-cli2.jsonc
 .python-version
-.secrets.baseline
-.taplo.toml
 .vscode/extensions.json
 .vscode/launch.json
+.vscode/settings.json
 AGENTS.md
 CITATION.cff
 Dockerfile
@@ -351,7 +355,6 @@ docs/usage.rst
 docs/web-interface.rst
 migrations/env.py
 migrations/script.py.mako
-mise.toml
 prek.toml
 pyproject.toml
 src/example/__init__.py
@@ -395,10 +398,15 @@ tools/build_docs.py
 
 ## full
 
-183 files.
+184 files.
 
 ```text
 .all-contributorsrc
+.config/.editorconfig-checker.json
+.config/.markdownlint-cli2.jsonc
+.config/.secrets.baseline
+.config/.taplo.toml
+.config/mise.toml
 .copier-answers.yml
 .devcontainer/database.env
 .devcontainer/devcontainer.json
@@ -407,7 +415,6 @@ tools/build_docs.py
 .devcontainer/vpn/README.md
 .dockerignore
 .editorconfig
-.editorconfig-checker.json
 .env.example
 .git_archival.txt
 .gitattributes
@@ -474,14 +481,12 @@ tools/build_docs.py
 .github/yamlfmt.yml
 .github/yamllint.yaml
 .gitignore
-.markdownlint-cli2.jsonc
 .mega-linter.yml
 .python-version
-.secrets.baseline
 .sourcery.yaml
-.taplo.toml
 .vscode/extensions.json
 .vscode/launch.json
+.vscode/settings.json
 AGENTS.md
 CITATION.cff
 Dockerfile
@@ -516,7 +521,6 @@ examples/simple/main.py
 hatch_build.py
 migrations/env.py
 migrations/script.py.mako
-mise.toml
 prek.toml
 profile.py
 pyproject.toml

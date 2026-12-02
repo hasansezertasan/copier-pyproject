@@ -24,7 +24,8 @@ def test_mise_python_follows_version_file(
     if override is not None:
         monkeypatch.setenv("PYTHON_VERSION", override)
     # Resolve from a subdirectory as well as the project root; the fallback
-    # must be relative to mise.toml, not the shell's working directory.
+    # must be relative to the project root (mise's `config_root` for
+    # `.config/mise.toml`), not the shell's working directory.
     for version, cwd in [("3.14", root), ("3.12", root / "src")]:
         (root / ".python-version").write_text(f"{version}\n", encoding="utf-8")
         result = subprocess.run(

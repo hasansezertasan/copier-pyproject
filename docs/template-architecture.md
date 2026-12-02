@@ -124,7 +124,7 @@ Optional components (all boolean):
   is more self-contained: besides `.all-contributorsrc` + the README section, it
   renders an `all-contributors.yml` workflow that runs the all-contributors **CLI**
   (delivered via mise's npm backend, `mise exec -- all-contributors generate`,
-  mirroring ghalint; version pinned in `mise.toml` and Renovate-tracked) and opens
+  mirroring ghalint; version pinned in `.config/mise.toml` and Renovate-tracked) and opens
   a PR via `peter-evans/create-pull-request` (never pushes to the default branch,
   so `persist-credentials: false` holds), so the bot/App is optional — it only
   needs the *Allow Actions to create PRs* setting release-please already requires.
@@ -288,7 +288,7 @@ no longer a `dependency_management` option), a `CITATION.cff`
 file with a `validate-citation.yml` workflow (the `include_citation` toggle was
 removed — it is now always rendered and validated via
 `citation-file-format/cffconvert-github-action`), and mise
-(`mise.toml` + devcontainer feature) for tool version management and task
+(`.config/mise.toml` + devcontainer feature) for tool version management and task
 running. Pants and Trunk were removed entirely — the tox `style` env is the sole
 lint/build orchestrator (see [tox as the canonical lint runner](../context/lint-orchestration.md#the-tox-style-env-is-the-sole-authoritative-lint-suite-prek-is-a-fast-gate-not-a-second-suite)).
 
@@ -480,9 +480,9 @@ structure lint — that recipe-shell coverage stays unevaluated; workflow
 
 **detect-secrets** is a local, pre-commit-stage secret scanner (`local` `system`
 hook via `uv run --locked --group style detect-secrets-hook --baseline
-.secrets.baseline`) that catches a secret at `git commit` time, before it ever
+.config/.secrets.baseline`) that catches a secret at `git commit` time, before it ever
 enters history. It checks changed files against the committed
-`.secrets.baseline` (generated with `detect-secrets scan`), so only *new*
+`.config/.secrets.baseline` (generated with `detect-secrets scan`), so only *new*
 potential secrets are flagged — not the already-triaged false positives already
 recorded in the baseline. It layers with, and does not replace, the
 history-spanning `gitleaks` scan in `check-security.yml` (see Supply-chain
@@ -517,7 +517,7 @@ produce, not merely in a valid one — otherwise the adopter's first
 hand-written layout the canonical one instead of letting width-driven reflow
 decide it: `.github/yamlfmt.yml` sets `retain_line_breaks_single: true` (the
 basic formatter otherwise drops every blank line, including the deliberate
-between-job structure of a 1,300-line `ci.yml`), and `.taplo.toml` sets
+between-job structure of a 1,300-line `ci.yml`), and `.config/.taplo.toml` sets
 `array_auto_expand`/`array_auto_collapse`/`align_comments` to `false` (so a
 generated file's canonical form does not depend on which components are enabled,
 and a Renovate bump of one pin cannot break the gate on a line nothing touched).
@@ -537,7 +537,7 @@ in both the tox `style` env and a prek `local` hook. Unlike typos
 PyPI wrapper lags the Go releases, so a separate upstream prek `rev` pin would
 drift permanently out of sync with the `style` group — hence the `local` hook
 (single version source, like `basedpyright`) rather than an upstream repo hook.
-Its `.editorconfig-checker.json` disables the checks other tools already own
+Its `.config/.editorconfig-checker.json` (passed via `ec -config`) disables the checks other tools already own
 (trailing whitespace + final newline → prek builtins; line endings →
 `.gitattributes`/ruff; `*.py` line length → ruff) and excludes `.rst`/`.md`/`.py`
 whose indentation is semantic/marker-relative (Sphinx, markdownlint, and ruff
@@ -1329,7 +1329,7 @@ disabled `packageRules` entry in `.github/renovate.json` matching
 `template/**`). This is load-bearing for keeping `copier update` conflict-free —
 do **not** re-enable it. The shipped literals — the confirmed conflict source is
 the **plain** `template/.github/workflows/*.yml` action SHAs (the `.jinja`-suffixed
-files are not matched by Renovate's stock managers), plus any `mise.toml.jinja`
+files are not matched by Renovate's stock managers), plus any `.config/mise.toml.jinja`
 tool versions, `prek.toml.jinja` `rev` pins, or deps a `customManager` reaches —
 are *seed values only*: every generated project
 ships its own Renovate config and owns those bumps thereafter. If this repo also
