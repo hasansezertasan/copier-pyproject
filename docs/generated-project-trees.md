@@ -15,7 +15,7 @@ page drifts from a fresh render.
 
 ## library
 
-109 files.
+110 files.
 
 ```text
 .config/.editorconfig-checker.json
@@ -88,6 +88,7 @@ page drifts from a fresh render.
 .python-version
 .vscode/extensions.json
 .vscode/launch.json
+.vscode/settings.json
 AGENTS.md
 CITATION.cff
 LICENSE
@@ -131,7 +132,7 @@ tools/build_docs.py
 
 ## tool
 
-119 files.
+120 files.
 
 ```text
 .config/.editorconfig-checker.json
@@ -204,6 +205,7 @@ tools/build_docs.py
 .python-version
 .vscode/extensions.json
 .vscode/launch.json
+.vscode/settings.json
 AGENTS.md
 CITATION.cff
 LICENSE
@@ -257,7 +259,7 @@ tools/build_docs.py
 
 ## web
 
-131 files.
+132 files.
 
 ```text
 .config/.editorconfig-checker.json
@@ -332,6 +334,7 @@ tools/build_docs.py
 .python-version
 .vscode/extensions.json
 .vscode/launch.json
+.vscode/settings.json
 AGENTS.md
 CITATION.cff
 Dockerfile
@@ -395,7 +398,7 @@ tools/build_docs.py
 
 ## full
 
-183 files.
+184 files.
 
 ```text
 .all-contributorsrc
@@ -483,6 +486,7 @@ tools/build_docs.py
 .sourcery.yaml
 .vscode/extensions.json
 .vscode/launch.json
+.vscode/settings.json
 AGENTS.md
 CITATION.cff
 Dockerfile
