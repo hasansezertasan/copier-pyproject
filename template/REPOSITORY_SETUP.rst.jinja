@@ -349,8 +349,10 @@ read it by id):
      jq -e --argjson paths "$paths" --argjson events "$events" '
        .enforcement == "active"
        and (.conditions.workflow_path.include | sort) == ($paths | sort)
-       and ([.rules[] | select(.type == "restrict_action_events")
-             | .parameters.allowed_events[]] | sort) == ($events | sort)' >/dev/null
+       and .conditions.workflow_path.exclude == []
+       and (.rules | length) == 1
+       and .rules[0].type == "restrict_action_events"
+       and (.rules[0].parameters.allowed_events | sort) == ($events | sort)' >/dev/null
 
 UI equivalent: **Settings → Actions → Policies** — add a policy that targets the
 six workflow files above and allows those events. A pull request opened before
