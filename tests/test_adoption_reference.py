@@ -128,3 +128,41 @@ def test_no_copier_provenance_outside_allowed_files(
             if _PROVENANCE.search(line)
         )
     assert offenders == []
+
+
+_POLICY_PATHS = re.compile(r'"(\.github/workflows/[\w.-]+\.yml)"')
+_POLICY_EVENTS = re.compile(r'"(\w+)"')
+
+
+def _triggers(workflow: Path) -> set[str]:
+    data = yaml.safe_load(workflow.read_text(encoding="utf-8"))
+    # PyYAML reads the bare ``on`` key as boolean True.
+    on = data.get("on", data.get(True))
+    return {on} if isinstance(on, str) else set(on)
+
+
+@pytest.mark.parametrize("preset", ["library", "tool", "web", "full"])
+def test_pull_request_target_policy_covers_every_user(
+    render: Callable[..., Path], preset: str
+) -> None:
+    """The setup guide's Actions event policy must list exactly the workflows
+    that use ``pull_request_target``, and allow all of their triggers.
+
+    GitHub blocks the event in public repositories without such a policy, so a
+    workflow missing from the list ends every run in ``startup_failure``.
+    """
+    root = render(preset=preset)
+    text = (root / "REPOSITORY_SETUP.rst").read_text(encoding="utf-8")
+    section = text.split("Allow ``pull_request_target``", 1)[1]
+    agent, check = section.split("**[CHECK]**", 1)
+    check = check.split("UI equivalent", 1)[0]
+    users = {
+        f".github/workflows/{path.name}"
+        for path in (root / ".github" / "workflows").glob("*.yml")
+        if "pull_request_target" in _triggers(path)
+    }
+    events = set().union(*(_triggers(root / path) for path in users))
+    for block in (agent, check):
+        assert set(_POLICY_PATHS.findall(block)) == users
+        listed_events = block.split("events='", 1)[1].split("'", 1)[0]
+        assert set(_POLICY_EVENTS.findall(listed_events)) == events
