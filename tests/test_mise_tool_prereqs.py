@@ -21,7 +21,7 @@ import pytest
 import yaml
 
 # Every template workflow that runs a full `mise install` (which always
-# includes `pipx:cobo` from mise.toml): (workflow file, job id, render answers
+# includes `pipx:cobo` from .config/mise.toml): (workflow file, job id, render answers
 # needed for the file to exist). `all-contributors.yml` is conditional on its
 # toggle, so it renders with the `full` preset.
 MISE_WORKFLOWS = [

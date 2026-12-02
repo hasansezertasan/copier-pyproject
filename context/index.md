@@ -91,7 +91,7 @@ Why copier-pyproject is built the way it is. The numbered architecture decision 
 ## T
 
 - [template-testing.md](template-testing.md) — Testing the template itself: render-and-inspect, formatter-canonical output, the shared collection macro, the single render entrypoint, derived artifacts, the watch loop.
-- [template-updates.md](template-updates.md) — Renovate's copier manager, no `_tasks`, frozen template pins, adopter-owned retired modules, preservation-first reconciliation.
+- [template-updates.md](template-updates.md) — Renovate's copier manager, no `_tasks`, frozen template pins, adopter-owned retired modules, preservation-first reconciliation, tool configs in `.config/`.
 - [templating-engine.md](templating-engine.md) — Why Copier.
 - [testing-strategy.md](testing-strategy.md) — Generated-project testing: the broker factory, real-broker integration tests, coverage exclusions, headless driver seams, the async axis.
 

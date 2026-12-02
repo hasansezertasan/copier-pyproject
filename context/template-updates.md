@@ -285,3 +285,41 @@ so a non-interactive update (Renovate) adopts the current year and rewrites that
 line. An interactive update prompts, and `-d copyright_year=<year>` keeps the
 original; `_message_after_update` says so. No default avoids this without
 leaving the bug in new projects.
+
+## Generated tool configs live in `.config/`, and adopters re-apply root edits by hand
+
+**Id:** cd5b6fff-edbe-4b9b-b70c-ee1a90afe3f2
+**Type:** decision
+**Status:** active
+**Evidence:** confirmed
+**Source:** maintainer instruction, 2026-12-03
+**Revisit when:** Copier migrations can run under the hosted Renovate App without `--trust`, or a tool among the five drops its explicit config-path flag
+**See:** template-updates.md#copieryml-defines-no-_tasks — 86130379-1660-4992-8aba-8b6cd7b4a9f7 — as of 2026-12-03
+**See:** repo-setup.md#the-maintainer-setup-guide-lives-in-the-repo-root-as-repository_setuprst-outside-the-sphinx-tree — 5f78a4cc-950f-4e28-8ca8-66762f9af359 — as of 2026-12-03
+
+A generated project gets `mise.toml`, `.markdownlint-cli2.jsonc`,
+`.secrets.baseline`, `.taplo.toml` and `.editorconfig-checker.json` under
+`.config/`, not at its root. mise and Renovate's mise manager discover
+`.config/mise.toml` on their own; the other four tools only look at the root,
+so every invocation names the path (`--config` for markdownlint-cli2 and taplo,
+`-config` for editorconfig-checker, `--baseline` for detect-secrets), and the
+markdownlint `extends` is `../`-relative because markdownlint-cli2 resolves it
+against the config file's own directory.
+
+**Reason:** a tidier generated root, done once in the template so every
+adopter gets it through `copier update` instead of each project drifting from
+the template with its own local move (maintainer's call).
+
+**Rejected alternative:** move only `.taplo.toml` and `.editorconfig-checker.json`,
+the two files adopters rarely edit — offered as the lower-risk option, not chosen.
+
+**Rejected alternative:** leave the generated root unchanged — not chosen.
+
+**Consequence:** without `_tasks`/`_migrations` (see the `_tasks` entry above),
+Copier sees each move as a delete plus an add: an adopter's next update removes
+the root copy — local edits included, no conflict, no `.rej` — and renders a fresh
+template default in `.config/`. Edits such as custom markdownlint globs, extra
+mise tasks or an audited `.secrets.baseline` have to be carried across by hand in
+that update PR. Adding the old root paths to `_exclude`, as retired modules are,
+would keep those copies but leave stale duplicates beside the new ones — mise in
+particular would still load a root `mise.toml`.
