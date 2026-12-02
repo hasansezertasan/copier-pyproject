@@ -283,6 +283,66 @@ request, so the repo must allow Actions to create and approve pull requests.
 UI equivalent: **Settings → Actions → General → Workflow permissions** — enable
 **Allow GitHub Actions to create and approve pull requests**.
 
+Allow ``pull_request_target`` for the pull-request metadata workflows
+---------------------------------------------------------------------
+
+Since 2026-12-02 GitHub blocks ``pull_request_target`` in public repositories
+unless an Actions event policy allows it. Six generated workflows use it:
+``check-pr-title.yml``, ``check-branch-name.yml``, ``check-linked-issues.yml``,
+``task-completed-check.yml``, ``label.yml`` and ``issue-manager.yml``. Without
+the policy every run ends in ``startup_failure`` with no jobs, and the required
+title, branch, linked-issue and task-list checks wait forever on every pull
+request. These workflows never check out or run pull-request code; they only
+read event metadata and write labels, comments and check runs, which is the
+case GitHub's guidance allows. The policy targets only these files, and its
+event allowlist also keeps ``issue-manager.yml``'s other triggers. Private and
+internal repositories are not affected.
+
+**[AGENT]** Create the policy once (the command skips an existing one):
+
+.. code-block:: sh
+
+   name='Allow pull_request_target for metadata-only PR workflows'
+   gh api -H 'X-GitHub-Api-Version: 2026-03-10' \
+     repos/{{github_user}}/{{github_repo_name}}/actions/policies \
+     --jq '.policies[].name' | grep -qxF "$name" ||
+   gh api -X POST -H 'X-GitHub-Api-Version: 2026-03-10' \
+     repos/{{github_user}}/{{github_repo_name}}/actions/policies --input - <<EOF
+   {
+     "name": "$name",
+     "enforcement": "active",
+     "conditions": {"workflow_path": {"exclude": [], "include": [
+       ".github/workflows/check-pr-title.yml",
+       ".github/workflows/check-branch-name.yml",
+       ".github/workflows/check-linked-issues.yml",
+       ".github/workflows/task-completed-check.yml",
+       ".github/workflows/label.yml",
+       ".github/workflows/issue-manager.yml"
+     ]}},
+     "rules": [{"type": "restrict_action_events", "parameters": {"allowed_events": [
+       "pull_request_target", "schedule", "issue_comment", "issues", "workflow_dispatch"
+     ]}}]
+   }
+   EOF
+
+**[CHECK]**
+
+.. code-block:: sh
+
+   # The list endpoint omits rules, so read the policy by id.
+   name='Allow pull_request_target for metadata-only PR workflows'
+   id="$(NAME="$name" gh api -H 'X-GitHub-Api-Version: 2026-03-10' \
+     repos/{{github_user}}/{{github_repo_name}}/actions/policies \
+     --jq '.policies[] | select(.name == env.NAME) | .id')"
+   gh api -H 'X-GitHub-Api-Version: 2026-03-10' \
+     "repos/{{github_user}}/{{github_repo_name}}/actions/policies/$id" \
+     --jq '.enforcement == "active" and (.rules[0].parameters.allowed_events | index("pull_request_target") != null) and (.conditions.workflow_path.include | length == 6)' | grep -qx true
+
+UI equivalent: **Settings → Actions → Policies** — add a policy that targets the
+six workflow files above and allows those events. A pull request opened before
+the policy existed keeps its ``startup_failure`` runs; push a commit (or close
+and reopen it) to run the checks again.
+
 Release immutability
 --------------------
 
