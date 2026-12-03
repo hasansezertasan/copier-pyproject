@@ -127,6 +127,24 @@ def test_sync_workflow_pat_is_behind_a_reviewed_environment(
     assert "--env ruleset-admin" in _setup_doc(root)
 
 
+def test_setup_doc_checks_the_pat_gate_not_just_the_ruleset(
+    render: Callable[..., Path],
+) -> None:
+    """A green sync run cannot prove the PAT is gated, so the guide checks it.
+
+    GitHub creates a referenced environment with no protection on first use, and
+    a repository secret stays readable inside it. Projects set up before v1.13.0
+    stored the token that way and the ruleset check alone stayed green.
+    """
+    text = _setup_doc(render(include_repo_ruleset=True))
+    # No repository-level copy of the token ...
+    assert "repos/$repo/actions/secrets" in text
+    assert 'index("REPO_ADMIN_TOKEN") == null' in text
+    # ... and an environment that holds it must be reviewed and branch-limited.
+    assert 'any(.protection_rules[]; .type == "required_reviewers")' in text
+    assert ".deployment_branch_policy != null" in text
+
+
 def test_setup_doc_documents_pat_when_enabled(render: Callable[..., Path]) -> None:
     text = _setup_doc(render(include_repo_ruleset=True))
     assert "REPO_ADMIN_TOKEN" in text

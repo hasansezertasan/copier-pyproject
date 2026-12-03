@@ -267,3 +267,30 @@ template; skills are delivered through copier-skill-repo.
 **Rejected alternative:** keep it Claude-only under `.claude/skills/` (the old
 default) or move it to a host-neutral `.agents/skills/` — both keep a skill
 rendered here that copier-skill-repo is meant to own.
+
+## The setup guide checks that the admin PAT is gated, not only that the ruleset is active
+
+**Id:** 7667b835-3a44-42cb-a1c6-ca5c2393ec5d
+**Type:** incident
+**Type:** decision
+**Status:** active
+**Evidence:** confirmed
+**Source:** audit of the maintainer's public generated projects, 2026-12-03
+**Revisit when:** GitHub stops auto-creating environments a job references, or the sync workflow can verify its own environment's protection
+**See:** repo-setup.md#branch-protection-as-code-through-an-opt-in-rulesets-sync-workflow — 3f94789f-94e8-4758-a32d-1e0d72c0140b — as of 2026-12-03
+
+Projects set up before v1.13.0 followed the guide of their time and stored
+`REPO_ADMIN_TOKEN` as a repository secret. Updating to v1.13.0+ added
+`environment: ruleset-admin` to the workflow, and nothing asked them to redo
+the step: GitHub created the environment on first use with no reviewer and no
+branch policy, the repository secret stayed readable inside it, and the only
+`[CHECK]` — "`Protect main` is active" — stayed green. Four public projects
+ran this way until the audit. The guide now has a second `[CHECK]` after the
+secret step: no repository-level token, and an environment that holds it must
+have a required reviewer and a deployment-branch policy.
+
+**Reason:** a check that only tests the end state cannot see how the token is
+held, and `copier update` has no migration (no `_tasks`) to move a secret,
+so the setup walk is the one place that reruns after an update.
+
+**Rejected alternative:** none was in contention; alternatives: unknown.
