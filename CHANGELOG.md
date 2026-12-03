@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.17.0](https://github.com/hasansezertasan/copier-pyproject/compare/v1.16.0...v1.17.0) (2026-12-02)
+
+
+### 🚀 Features
+
+* move generated tool configs into .config/ ([#455](https://github.com/hasansezertasan/copier-pyproject/issues/455)) ([43f1d48](https://github.com/hasansezertasan/copier-pyproject/commit/43f1d48d7b72a96baacf1d3c2271f6e8eef04d8b))
+
+
+### 🐛 Bug Fixes
+
+* **template:** document the Actions policy that pull_request_target workflows need ([#457](https://github.com/hasansezertasan/copier-pyproject/issues/457)) ([fc55a95](https://github.com/hasansezertasan/copier-pyproject/commit/fc55a951a0aa82ea412c9ee57f1d60d2164b4882))
+
 ## [1.16.0](https://github.com/hasansezertasan/copier-pyproject/compare/v1.15.1...v1.16.0) (2026-11-19)
 
 
