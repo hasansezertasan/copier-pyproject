@@ -142,6 +142,8 @@ def test_setup_doc_checks_the_pat_gate_not_just_the_ruleset(
     assert '[ "$(status "repos/$repo/actions/secrets")" = 200 ]' in text
     assert '"$(status "repos/$repo/actions/secrets/REPO_ADMIN_TOKEN")" = 404' in text
     assert "repos/$repo/environments/ruleset-admin/secrets/REPO_ADMIN_TOKEN" in text
+    # An organization secret shared with the repository is rejected too.
+    assert 'gh api --paginate "repos/$repo/actions/organization-secrets"' in text
     # Only 404 counts as absent; any other lookup failure fails the check.
     assert "*) false ;;" in text
     # An environment that holds the token must be reviewed and branch-limited.

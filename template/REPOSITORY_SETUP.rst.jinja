@@ -93,11 +93,13 @@ repository secret (a repository secret is readable by any workflow edit):
 
 **[CHECK]** The token is gated: there is no repository-level
 ``REPO_ADMIN_TOKEN``, and if ``ruleset-admin`` holds it, that environment has a
-required reviewer and allows deployments from the default branch only. A green sync run proves
-neither — GitHub creates a referenced environment with no protection on first
-use, and a repository secret is still readable from inside it. Projects set up
-before template v1.13.0 stored the token as a repository secret, so re-run this
-after updating:
+required reviewer and allows deployments from the default branch only. In an
+organization, no organization secret of that name may be shared with the
+repository either. A green sync run proves none of this — GitHub creates a
+referenced environment with no protection on first use, and a repository or
+organization secret is still readable from inside it. Projects set up before
+template v1.13.0 stored the token as a repository secret, so re-run this after
+updating:
 
 .. code-block:: sh
 
@@ -108,6 +110,12 @@ after updating:
    # Listing secrets proves admin access, so a 404 below means "absent".
    [ "$(status "repos/$repo/actions/secrets")" = 200 ] &&
    [ "$(status "repos/$repo/actions/secrets/REPO_ADMIN_TOKEN")" = 404 ] &&
+   # An organization secret shared with the repo is just as readable; personal
+   # repositories have none (the endpoint answers 422 for them).
+   owner_type=$(gh api "repos/$repo" --jq .owner.type) &&
+   { [ "$owner_type" = User ] ||
+     { names=$(gh api --paginate "repos/$repo/actions/organization-secrets" --jq '.secrets[].name') &&
+       ! printf '%s\n' "$names" | grep -qx REPO_ADMIN_TOKEN; }; } &&
    case "$(status "repos/$repo/environments/ruleset-admin/secrets/REPO_ADMIN_TOKEN")" in
      404) true ;;
      200) default=$(gh api "repos/$repo" --jq .default_branch) &&
