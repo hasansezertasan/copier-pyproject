@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.17.1](https://github.com/hasansezertasan/copier-pyproject/compare/v1.17.0...v1.17.1) (2026-12-03)
+
+
+### 🐛 Bug Fixes
+
+* check that the ruleset admin PAT is gated, not only the ruleset ([#459](https://github.com/hasansezertasan/copier-pyproject/issues/459)) ([a7ca448](https://github.com/hasansezertasan/copier-pyproject/commit/a7ca4484a9fb23caf258663bdda67f8ab0209e09))
+
 ## [1.17.0](https://github.com/hasansezertasan/copier-pyproject/compare/v1.16.0...v1.17.0) (2026-12-02)
 
 
