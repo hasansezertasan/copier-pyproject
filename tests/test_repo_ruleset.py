@@ -146,7 +146,10 @@ def test_setup_doc_checks_the_pat_gate_not_just_the_ruleset(
     assert "*) false ;;" in text
     # An environment that holds the token must be reviewed and branch-limited.
     assert 'any(.protection_rules[]; .type == "required_reviewers")' in text
-    assert ".deployment_branch_policy != null" in text
+    assert ".deployment_branch_policy.custom_branch_policies == true" in text
+    # ... whose only allowed ref is the default branch, not `*` or another one.
+    assert "environments/ruleset-admin/deployment-branch-policies" in text
+    assert '== [\\"branch:$default\\"]' in text
 
 
 def test_setup_doc_documents_pat_when_enabled(render: Callable[..., Path]) -> None:
