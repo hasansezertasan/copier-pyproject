@@ -92,8 +92,9 @@ repository secret (a repository secret is readable by any workflow edit):
    gh secret set REPO_ADMIN_TOKEN --env ruleset-admin --repo {{github_user}}/{{github_repo_name}}
 
 **[CHECK]** The token is gated: there is no repository-level
-``REPO_ADMIN_TOKEN``, and if ``ruleset-admin`` holds it, that environment has a
-required reviewer and allows deployments from the default branch only. In an
+``REPO_ADMIN_TOKEN``; ``ruleset-admin`` holds it (only a private repository may
+go without), and that environment has a required reviewer and allows
+deployments from the default branch only. In an
 organization, no organization secret of that name may be shared with the
 repository either. A green sync run proves none of this — GitHub creates a
 referenced environment with no protection on first use, and a repository or
@@ -117,7 +118,8 @@ updating:
      { names=$(gh api --paginate "repos/$repo/actions/organization-secrets" --jq '.secrets[].name') &&
        ! printf '%s\n' "$names" | grep -qx REPO_ADMIN_TOKEN; }; } &&
    case "$(status "repos/$repo/environments/ruleset-admin/secrets/REPO_ADMIN_TOKEN")" in
-     404) true ;;
+     # No PAT is right only on a private repository, which cannot gate one (above).
+     404) gh api "repos/$repo" --jq .private | grep -qx true ;;
      200) default=$(gh api "repos/$repo" --jq .default_branch) &&
           gh api "repos/$repo/environments/ruleset-admin" \
             --jq 'any(.protection_rules[]; .type == "required_reviewers") and .deployment_branch_policy.custom_branch_policies == true' |

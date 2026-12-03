@@ -146,6 +146,8 @@ def test_setup_doc_checks_the_pat_gate_not_just_the_ruleset(
     assert 'gh api --paginate "repos/$repo/actions/organization-secrets"' in text
     # Only 404 counts as absent; any other lookup failure fails the check.
     assert "*) false ;;" in text
+    # ... and absent is fine only where the guide says to skip the PAT.
+    assert '404) gh api "repos/$repo" --jq .private | grep -qx true ;;' in text
     # An environment that holds the token must be reviewed and branch-limited.
     assert 'any(.protection_rules[]; .type == "required_reviewers")' in text
     assert ".deployment_branch_policy.custom_branch_policies == true" in text
