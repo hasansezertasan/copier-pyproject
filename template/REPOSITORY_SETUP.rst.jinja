@@ -102,13 +102,19 @@ after updating:
 .. code-block:: sh
 
    repo={{github_user}}/{{github_repo_name}}
-   gh api "repos/$repo/actions/secrets" \
-     --jq '[.secrets[].name] | index("REPO_ADMIN_TOKEN") == null' | grep -qx true &&
-   { ! gh api "repos/$repo/environments/ruleset-admin/secrets" --jq '.secrets[].name' 2>/dev/null |
-       grep -qx REPO_ADMIN_TOKEN ||
-     gh api "repos/$repo/environments/ruleset-admin" \
-       --jq 'any(.protection_rules[]; .type == "required_reviewers") and .deployment_branch_policy != null' |
-       grep -qx true; }
+   # HTTP status of a GET: 200 on success, else the code gh reports (or "error").
+   status() { out=$(gh api "$1" --silent 2>&1) && echo 200 ||
+     { echo "$out" | grep -o 'HTTP [0-9]*' | cut -d' ' -f2 | grep . || echo error; }; }
+   # Listing secrets proves admin access, so a 404 below means "absent".
+   [ "$(status "repos/$repo/actions/secrets")" = 200 ] &&
+   [ "$(status "repos/$repo/actions/secrets/REPO_ADMIN_TOKEN")" = 404 ] &&
+   case "$(status "repos/$repo/environments/ruleset-admin/secrets/REPO_ADMIN_TOKEN")" in
+     404) true ;;
+     200) gh api "repos/$repo/environments/ruleset-admin" \
+            --jq 'any(.protection_rules[]; .type == "required_reviewers") and .deployment_branch_policy != null' |
+            grep -qx true ;;
+     *) false ;;
+   esac
 
 **[AGENT]** Trigger the workflow once (push a change under ``.github/rulesets/``
 or run it directly):

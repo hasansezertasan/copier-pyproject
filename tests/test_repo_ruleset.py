@@ -137,10 +137,14 @@ def test_setup_doc_checks_the_pat_gate_not_just_the_ruleset(
     stored the token that way and the ruleset check alone stayed green.
     """
     text = _setup_doc(render(include_repo_ruleset=True))
-    # No repository-level copy of the token ...
-    assert "repos/$repo/actions/secrets" in text
-    assert 'index("REPO_ADMIN_TOKEN") == null' in text
-    # ... and an environment that holds it must be reviewed and branch-limited.
+    # Secrets are looked up by name (no 30-per-page listing to miss), after a
+    # listing proves admin access so a 404 really means "absent".
+    assert '[ "$(status "repos/$repo/actions/secrets")" = 200 ]' in text
+    assert '"$(status "repos/$repo/actions/secrets/REPO_ADMIN_TOKEN")" = 404' in text
+    assert "repos/$repo/environments/ruleset-admin/secrets/REPO_ADMIN_TOKEN" in text
+    # Only 404 counts as absent; any other lookup failure fails the check.
+    assert "*) false ;;" in text
+    # An environment that holds the token must be reviewed and branch-limited.
     assert 'any(.protection_rules[]; .type == "required_reviewers")' in text
     assert ".deployment_branch_policy != null" in text
 
