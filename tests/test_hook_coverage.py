@@ -66,6 +66,13 @@ def test_generated_hook_coverage(
     ):
         assert not re.search(issue_config, filename)
 
+    assert "https://github.com/astral-sh/ruff-pre-commit" not in repos
+    assert "https://github.com/crate-ci/typos" not in repos
+    for identifier in ("ruff-check", "ruff-format", "typos"):
+        assert hooks[identifier]["language"] == "system"
+        assert hooks[identifier]["entry"].startswith("uv run --locked --group style ")
+    assert "markdown" in hooks["ruff-format"]["types_or"]
+
     for identifier in ("basedpyright", "slotscheck"):
         assert hooks[identifier]["language"] == "system"
         assert hooks[identifier]["entry"].startswith("uv run --locked --group style ")
