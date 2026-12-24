@@ -186,6 +186,12 @@ def test_setup_doc_requires_the_aggregate_ci_context(
     # The two ordering traps that make the documented protection unsatisfiable.
     assert "Apply protection *after* the first merge" in setup
     assert "Release PRs need a manual nudge" in setup
+    # The [CHECK] must compare the contexts as an exact set: a subset test passes
+    # on a repo that also requires a context that never reports on a PR (e.g. the
+    # `workflow_run` job `Deploy docs preview`), which blocks every PR forever.
+    assert "| sort) == ([\"check\"" in setup
+    assert "- (.required_status_checks.contexts" not in setup
+    assert "Do not make ``Deploy docs preview`` a required status check" in setup
 
 
 def test_setup_doc_contains_the_publish_environment_policy(
