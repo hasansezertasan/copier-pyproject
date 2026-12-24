@@ -532,11 +532,11 @@ too.
 **editorconfig-checker** enforces `.editorconfig` (the source of truth) on the
 axes no other tool owns — indent style/size and charset on config/markup files.
 It is delivered via the uv `style` group (PyPI wrapper, command `ec`), invoked
-in both the tox `style` env and a prek `local` hook. Unlike typos
-(whose PyPI wrapper tracks its Go release tags), the `editorconfig-checker`
-PyPI wrapper lags the Go releases, so a separate upstream prek `rev` pin would
-drift permanently out of sync with the `style` group — hence the `local` hook
-(single version source, like `basedpyright`) rather than an upstream repo hook.
+in both the tox `style` env and a prek `local` hook. The
+`editorconfig-checker` PyPI wrapper lags the Go releases, so a separate upstream
+prek `rev` pin would drift permanently out of sync with the `style` group —
+hence the `local` hook (single version source, like `basedpyright`, ruff and
+typos) rather than an upstream repo hook.
 Its `.config/.editorconfig-checker.json` (passed via `ec -config`) disables the checks other tools already own
 (trailing whitespace + final newline → prek builtins; line endings →
 `.gitattributes`/ruff; `*.py` line length → ruff) and excludes `.rst`/`.md`/`.py`
