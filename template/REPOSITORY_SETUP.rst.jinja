@@ -190,12 +190,20 @@ contexts as required (the names are the **check runs**, not the workflow files):
    }
    JSON
 
-**[CHECK]**
+Require only these five. A required context that never reports on a pull
+request blocks every PR forever, with the check stuck on *Expected — Waiting for
+status to be reported*. Jobs in a ``workflow_run`` workflow, such as
+``Deploy docs preview`` in ``docs-preview-deploy.yml``, are that kind of context:
+GitHub attaches their check runs to the default-branch commit, never to the
+pull request's head commit.
+
+**[CHECK]** The required contexts are exactly the five above, so an extra
+context that can never report is caught too:
 
 .. code-block:: sh
 
    gh api repos/{{github_user}}/{{github_repo_name}}/branches/main/protection \
-      --jq '(.required_status_checks.strict == true) and ((["check","Validate PR title","Validate branch name","Verify linked issue","Check PR task list"] - (.required_status_checks.contexts // [])) == [])' | grep -qx true
+      --jq '(.required_status_checks.strict == true) and (((.required_status_checks.contexts // []) | sort) == (["check","Validate PR title","Validate branch name","Verify linked issue","Check PR task list"] | sort))' | grep -qx true
 
 UI equivalent: **Settings → Branches → Add branch ruleset** (or **Add rule** for
 ``main``) — enable **Require status checks to pass before merging**, then search
@@ -667,6 +675,9 @@ require no extra setup beyond Pages. The docs are built by ``docs-preview.yml``
 with a read-only token and published by ``docs-preview-deploy.yml``, a
 ``workflow_run`` workflow that always runs from the default branch, so a branch
 or dependency update cannot edit the job that holds the write token.
+Do not make ``Deploy docs preview`` a required status check: as a
+``workflow_run`` job it never reports on the pull request, so it would block
+every PR.
 {% endif %}
 Automated dependency updates (Renovate)
 ---------------------------------------
