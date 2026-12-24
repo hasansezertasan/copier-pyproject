@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.17.2](https://github.com/hasansezertasan/copier-pyproject/compare/v1.17.1...v1.17.2) (2026-12-24)
+
+
+### 🐛 Bug Fixes
+
+* **setup:** reject extra required status contexts in the protection check ([#470](https://github.com/hasansezertasan/copier-pyproject/issues/470)) ([5c24405](https://github.com/hasansezertasan/copier-pyproject/commit/5c244053a037ea41948406f8ef92caf227fadd45))
+
 ## [1.17.1](https://github.com/hasansezertasan/copier-pyproject/compare/v1.17.0...v1.17.1) (2026-12-03)
 
 
