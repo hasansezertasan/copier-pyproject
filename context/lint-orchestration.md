@@ -294,6 +294,32 @@ template defect: `core/config.py` imported `pydantic` while only
 `pydantic-settings` was declared, so `pydantic` is now a direct dependency
 whenever `include_pydantic_settings` or `include_worker` is on.
 
+## ruff and typos prek hooks run from the `style` pin, not upstream repo hooks
+
+**Id:** 766c5c71-dfc2-4ea1-b712-2ce2038273d8
+**Type:** decision
+**Status:** active
+**Evidence:** confirmed
+**Source:** CI failure in a repository with the same hook layout, 2026-12-21; maintainer approval of the same change there
+**Verification:** corroborated — Renovate bumped the ruff-pre-commit `rev` to v0.17.8 while the `pyproject.toml` pin stayed at 0.16.10; ruff 0.17 renamed rules, so the hook rewrote `# ruff:ignore[...]` names that the pinned ruff then rejected, and the typos `rev` and pin had drifted to 1.53.0 and 1.50.1
+**Revisit when:** ruff or typos leaves the `style` group, or prek gains a way to take a hook's version from `uv.lock`
+**See:** lint-orchestration.md#mypys-prek-hook-runs-through-uv-like-basedpyright — 71f826cd-950d-4112-9cfb-7dad6ee98264 — as of 2026-12-22
+
+The `ruff-check`, `ruff-format` and `typos` prek hooks are `local` `system`
+hooks that run the tools from `uv run --locked --group style`, with the
+upstream hooks' args, file types and stages.
+
+**Reason:** both tools are also pinned in the `style` group for tox, so an
+upstream repo hook was a second version of the same tool. Renovate bumps a
+hook `rev` and a `pep621` pin in separate PRs, and the two copies drift; a
+release that renames rules then breaks whichever copy lags. Neither tool needs
+the project installed, so unlike the whole-program analyzers this is only about
+having one version source.
+
+**Rejected alternative:** keep the upstream hooks and rely on Renovate to bump
+both copies together. They land in different PRs (the prek `customManagers`
+group and the `pep621` one), so nothing forces them to match.
+
 ## Shell and YAML lint/format are prek hooks, not a uv group
 
 **Id:** df7e185c-4188-457b-bc55-d20b7cde8ee1

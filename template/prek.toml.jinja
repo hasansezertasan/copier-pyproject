@@ -71,12 +71,16 @@ repo = "https://github.com/python-formate/flake8-dunder-all"
 rev = "v0.5.0"
 hooks = [{ id = "ensure-dunder-all", files = "^src/" }]
 
+# ruff runs from the `style` group pin, not ruff-pre-commit, so the prek gate and
+# tox `style` always use one ruff. With a second `rev`, Renovate bumped the two
+# copies in separate PRs; a ruff release that renamed rules then rewrote the
+# `# ruff:ignore[...]` comments under one version that the other rejected.
+# Same file types as the upstream hooks.
 [[repos]]
-repo = "https://github.com/astral-sh/ruff-pre-commit"
-rev = "v0.16.1"
+repo = "local"
 hooks = [
-  { id = "ruff-check" },
-  { id = "ruff-format" },
+  { id = "ruff-check", name = "ruff check", entry = "uv run --locked --group style ruff check --force-exclude", language = "system", types_or = ["python", "pyi", "jupyter"], require_serial = true },
+  { id = "ruff-format", name = "ruff format", entry = "uv run --locked --group style ruff format --force-exclude", language = "system", types_or = ["python", "pyi", "jupyter", "markdown"], require_serial = true },
 ]
 
 [[repos]]
@@ -142,10 +146,14 @@ repo = "https://github.com/jendrikseipp/vulture"
 rev = "v2.16"
 hooks = [{ id = "vulture" }]
 
+# typos runs from the `style` group pin for the same reason as ruff: one version
+# source for the prek gate and tox `style`. Args, file types and stages match the
+# upstream hook.
 [[repos]]
-repo = "https://github.com/crate-ci/typos"
-rev = "v1.49.0"
-hooks = [{ id = "typos" }]
+repo = "local"
+hooks = [
+  { id = "typos", name = "typos", entry = "uv run --locked --group style typos --write-changes --force-exclude", language = "system", types = ["text"], stages = ["pre-commit", "pre-merge-commit", "pre-push", "manual"] },
+]
 
 # validate-pyproject checks pyproject.toml against its schema. The upstream hook
 # installs the `.[all]` extra via additional_dependencies (trove-classifiers,
