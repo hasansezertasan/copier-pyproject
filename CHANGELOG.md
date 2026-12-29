@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.17.2](https://github.com/hasansezertasan/copier-pyproject/compare/v1.17.1...v1.17.2) (2026-12-29)
+
+
+### 🐛 Bug Fixes
+
+* **setup:** reject extra required status contexts in the protection check ([#470](https://github.com/hasansezertasan/copier-pyproject/issues/470)) ([5c24405](https://github.com/hasansezertasan/copier-pyproject/commit/5c244053a037ea41948406f8ef92caf227fadd45))
+* **template:** run ruff and typos prek hooks from the style group ([#469](https://github.com/hasansezertasan/copier-pyproject/issues/469)) ([93736ec](https://github.com/hasansezertasan/copier-pyproject/commit/93736ecc64b2d17e2bdca170f028cec264a7e2a9))
+
 ## [1.17.1](https://github.com/hasansezertasan/copier-pyproject/compare/v1.17.0...v1.17.1) (2026-12-03)
 
 
